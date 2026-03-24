@@ -47,7 +47,7 @@ import java.lang.reflect.Method
  * Modified by JetBrains AI Assistant (GPT-5.2) as of Feb 7, 2026.
  * Modified by JetBrains AI Assistant (GPT-5.3-Codex (xhigh)) as of Mar 9, 2026.
  */
-class App : MultiDexApplication() {
+open class App : MultiDexApplication() {
 
     lateinit var dynamicBroadcastReceivers: DynamicBroadcastReceivers
         private set

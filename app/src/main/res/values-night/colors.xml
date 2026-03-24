@@ -25,6 +25,8 @@
 
     <color name="console_view_debug">#DFE0E0E0</color>
     <color name="console_view_verbose">#7F7F80</color>
+    <color name="console_verbose">@color/console_view_verbose</color>
+    <color name="console_debug">@color/console_view_debug</color>
 
     <color name="layout_hierarchy_view_level_beam_5">@color/md_lime_500</color>
 

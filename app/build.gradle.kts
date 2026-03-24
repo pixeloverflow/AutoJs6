@@ -1,6 +1,5 @@
 @file:Suppress("SpellCheckingInspection")
 
-import com.android.build.api.variant.FilterConfiguration
 import org.gradle.kotlin.dsl.support.uppercaseFirstChar
 import kotlin.text.RegexOption.IGNORE_CASE
 
@@ -9,10 +8,13 @@ plugins {
     id("org.autojs.build.versions")
     id("org.autojs.build.signs")
     id("org.autojs.build.jvm-convention")
-    id("com.android.application")
+    id("com.android.library")
     id("com.google.devtools.ksp")
     id("idea")
 }
+
+group = "org.autojs"
+version = "1.0"
 
 idea {
     module {
@@ -460,13 +462,10 @@ android {
     compileSdk = versions.sdkVersionCompile
 
     defaultConfig {
-        applicationId = applicationId
+        // applicationId removed for library mode
 
         minSdk = versions.sdkVersionMin
-        targetSdk = versions.sdkVersionTarget
-
-        versionCode = versions.appVersionCode
-        versionName = versions.appVersionName
+        // targetSdk and versionCode/versionName removed for library mode
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -475,11 +474,15 @@ android {
         buildConfigField("String", "VERSION_DATE", "\"${utils.getDateString("MMM d, yyyy", "GMT+08:00")}\"")
         buildConfigField("String", "VSCODE_EXT_REQUIRED_VERSION", "\"${versions.vscodeExtRequiredVersion}\"")
         buildConfigField("boolean", "is${flavorNameInrt.uppercaseFirstChar()}", "false")
+        // Library mode: manually provide fields that com.android.application generates automatically
+        buildConfigField("String", "APPLICATION_ID", "\"$globalApplicationId\"")
+        buildConfigField("int", "VERSION_CODE", "${versions.appVersionCode}")
+        buildConfigField("String", "VERSION_NAME", "\"${versions.appVersionName}\"")
 
         javaCompileOptions {
             annotationProcessorOptions {
                 mapOf(
-                    "resourcePackageName" to (this@defaultConfig.applicationId ?: globalApplicationId),
+                    "resourcePackageName" to globalApplicationId,
                     "androidManifestFile" to ("$projectDir/src/main/AndroidManifest.xml")
                 ).let { arguments(it) }
             }
@@ -492,8 +495,6 @@ android {
 
         create(flavorNameApp) {
             dimension = flavorDimension
-            versionCode = versions.appVersionCode
-            versionName = versions.appVersionName
             buildConfigField("String", "CHANNEL", "\"$flavorNameApp\"")
             buildConfigField("boolean", "is${flavorNameInrt.uppercaseFirstChar()}", "false")
             manifestPlaceholders.putAll(
@@ -510,12 +511,10 @@ android {
 
         create(flavorNameInrt) {
             dimension = flavorDimension
-            applicationIdSuffix = ".$flavorNameInrt"
+            // applicationIdSuffix removed for library mode
             minSdk = versions.sdkVersionMin
-            targetSdk = versions.sdkVersionTargetInrt
+            // targetSdk removed for library mode
             compileSdk = versions.sdkVersionCompile
-            versionCode = versions.appVersionCode
-            versionName = versions.appVersionName
 
             buildConfigField("String", "CHANNEL", "\"$flavorNameInrt\"")
             buildConfigField("boolean", "is${flavorNameInrt.uppercaseFirstChar()}", "true")
@@ -704,21 +703,7 @@ android {
     }
 
 
-    splits {
-        // Configures multiple APKs based on ABI.
-        abi {
-            // Enables building multiple APKs per ABI.
-            isEnable = !isInrtAssembleTaskRequested
-            // By default, all ABIs are included, so use reset() and include to specify that we only
-            // want APKs for x86 and x86_64.
-            // Resets the list of ABIs that Gradle should create APKs for to none.
-            reset()
-            // Specifies a list of ABIs that Gradle should create APKs for.
-            include("arm64-v8a", "x86_64", "armeabi-v7a", "x86", "armeabi")
-            // Specifies that we do not want to also generate a universal APK that includes all ABIs.
-            isUniversalApk = true
-        }
-    }
+    // splits block removed for library mode
 
 }
 
@@ -769,24 +754,7 @@ androidComponents {
             }
         }
 
-        variant.outputs.forEach { output ->
-            val architecture = output.filters.find {
-                it.filterType == FilterConfiguration.FilterType.ABI
-            }?.identifier ?: "universal"
-            val outputFileNameProperty = output.javaClass.methods.firstOrNull {
-                it.name == "getOutputFileName" && it.parameterTypes.isEmpty()
-            }?.invoke(output) as? Property<*>
-
-            @Suppress("UNCHECKED_CAST")
-            (outputFileNameProperty as? Property<String>)?.set(
-                variant.applicationId.zip(output.versionName) { appId, versionName ->
-                    val autojs = appId.substringAfterLast('.')
-                    val version = versionName.replace("\\s".toRegex(), "-")
-                    val extension = utils.FILE_EXTENSION_APK
-                    "$autojs-v$version-$architecture.$extension".lowercase()
-                }
-            )
-        }
+        // Output file naming removed for library mode
     }
 }
 
